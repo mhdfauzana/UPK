@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#0d1b38"/>
+  <rect x="0" y="280" width="640" height="80" fill="#07162c"/>
+  <rect x="110" y="110" width="420" height="170" rx="12" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+  <rect x="145" y="140" width="210" height="110" rx="6" fill="#0f172a" stroke="#ffbf00" stroke-width="2"/>
+  <rect x="235" y="145" width="26" height="60" fill="#94a3b8"/>
+  <polygon points="248,205 238,225 258,225" fill="#ffbf00"/>
+  <rect x="170" y="228" width="160" height="12" rx="2" fill="#64748b"/>
+  <rect x="385" y="145" width="110" height="75" rx="6" fill="#0b2545" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="415" cy="242" r="10" fill="#22c55e"/>
+  <circle cx="445" cy="242" r="10" fill="#ffbf00"/>
+  <circle cx="475" cy="242" r="10" fill="#ef4444"/>
+  <text x="32" y="325" fill="#fde047" font-family="sans-serif" font-size="14" font-weight="bold">OBJEK LELANG &bull; MESIN CNC &amp; INVENTARIS PABRIK</text>
+</svg>

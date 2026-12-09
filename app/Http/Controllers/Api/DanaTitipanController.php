@@ -35,6 +35,10 @@ class DanaTitipanController extends Controller
             });
         }
 
+        if ($jenisUpk = $request->input('jenis_upk')) {
+            $query->where('jenis_upk', $jenisUpk);
+        }
+
         if ($status = $request->input('status')) {
             $query->where('status', $status);
         }
@@ -65,6 +69,7 @@ class DanaTitipanController extends Controller
 
         $danaTitipan = DanaTitipanUpk::create([
             'nomor_register' => DanaTitipanUpk::generateNomorRegister(),
+            'jenis_upk' => $validated['jenis_upk'],
             'nama_subjek_hukum' => $validated['nama_subjek_hukum'],
             'asal_perolehan' => $validated['asal_perolehan'],
             'nominal' => (float) $validated['nominal'],
@@ -83,6 +88,7 @@ class DanaTitipanController extends Controller
             auditable: $danaTitipan,
             newValues: [
                 'nomor_register' => $danaTitipan->nomor_register,
+                'jenis_upk' => $danaTitipan->jenis_upk->value,
                 'nama_subjek_hukum' => $danaTitipan->nama_subjek_hukum,
                 'nominal' => $danaTitipan->nominal,
                 'tanggal_perolehan' => $danaTitipan->tanggal_perolehan->toDateString(),
@@ -116,6 +122,8 @@ class DanaTitipanController extends Controller
             return [
                 'id' => $item->id,
                 'nomor_register' => $item->nomor_register,
+                'jenis_upk' => $item->jenis_upk->value,
+                'jenis_upk_label' => $item->jenis_upk->label(),
                 'nama_subjek_hukum' => $item->nama_subjek_hukum_masked,
                 'asal_perolehan' => $item->asal_perolehan,
                 'nominal' => (float) $item->nominal,

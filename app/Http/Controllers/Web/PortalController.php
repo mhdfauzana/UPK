@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Enums\KlaimStatus;
 use App\Http\Controllers\Controller;
 use App\Models\DanaTitipanUpk;
 use App\Models\DividenHak;
 use App\Models\Perkara;
-use App\Models\PermohonanKlaim;
 use App\Models\SubBukuKasUpk;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,7 +31,6 @@ class PortalController extends Controller
         $stats = [
             'total_perkara' => Perkara::count(),
             'total_upk_tersimpan' => (float) SubBukuKasUpk::sum('saldo_tersimpan'),
-            'total_klaim_selesai' => PermohonanKlaim::where('status', KlaimStatus::Dicairkan)->count(),
             'total_dividen_tersedia' => DividenHak::unclaimed()->count(),
             'total_dana_titipan' => (float) DanaTitipanUpk::sum('nominal'),
             'total_titipan_count' => DanaTitipanUpk::count(),
@@ -41,7 +38,9 @@ class PortalController extends Controller
             'baru_count' => $danaTitipans->filter(fn (DanaTitipanUpk $d): bool => $d->aging_kategori === '< 6 Bulan')->count(),
         ];
 
-        return view('portal.index', compact('perkaras', 'stats', 'danaTitipans'));
+        $layananUpk = DanaTitipanUpk::saldoPerJenis();
+
+        return view('portal.index', compact('perkaras', 'stats', 'danaTitipans', 'layananUpk'));
     }
 
     /**
@@ -52,18 +51,6 @@ class PortalController extends Controller
         $perkara->load(['debiturPailit', 'kurator', 'subBukuKasUpk', 'krediturs.daftarTagihans.dividenHaks']);
 
         return view('portal.perkara-show', compact('perkara'));
-    }
-
-    /**
-     * Cetak Tanda Terima Bukti Pendaftaran Klaim Hak UPK.
-     */
-    public function cetakTandaTerima(string $nomorTiket): View
-    {
-        $klaim = PermohonanKlaim::with(['perkara.debiturPailit', 'kreditur', 'dividenHak'])
-            ->where('nomor_tiket', $nomorTiket)
-            ->firstOrFail();
-
-        return view('documents.tanda-terima', compact('klaim'));
     }
 
     /**

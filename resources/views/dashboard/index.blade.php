@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
     <!-- Top Admin Header -->
-    <div class="flex flex-wrap justify-between items-center gap-4 mb-2">
+    <div x-show="adminTab === 'ringkasan'" class="flex flex-wrap justify-between items-center gap-4 mb-2">
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#0d1b38] dark:bg-gold-500 text-white dark:text-navy-950 uppercase tracking-wider">Internal Admin Workspace</span>
@@ -17,7 +17,7 @@
     </div>
 
     <!-- Executive KPI Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div x-show="adminTab === 'ringkasan'" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
         <!-- KPI 1 -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center gap-4 transition-colors">
             <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center text-xl">
@@ -30,37 +30,13 @@
             </div>
         </div>
 
-        <!-- KPI 2 -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center gap-4 transition-colors">
-            <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-user-clock"></i>
-            </div>
-            <div>
-                <span class="text-xs font-semibold text-slate-400 block">Klaim Menunggu Tindakan</span>
-                <span class="text-xl font-extrabold text-slate-900 dark:text-white font-mono">{{ $kpi['klaim_perlu_tindakan'] }} Permohonan</span>
-                <span class="text-[11px] text-amber-600 dark:text-amber-400 font-medium block mt-0.5">Antrean Multi-Tier Approval</span>
-            </div>
-        </div>
-
-        <!-- KPI 3 -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center gap-4 transition-colors">
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
-            </div>
-            <div>
-                <span class="text-xs font-semibold text-slate-400 block">SP2D Diterbitkan</span>
-                <span class="text-xl font-extrabold text-slate-900 dark:text-white font-mono">{{ $kpi['total_klaim_dicairkan'] }} Berhasil</span>
-                <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium block mt-0.5">Pencairan Dana Selesai</span>
-            </div>
-        </div>
-
         <!-- KPI 4 -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800 shadow-sm flex items-center gap-4 transition-colors">
             <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-gavel"></i>
             </div>
             <div>
-                <span class="text-xs font-semibold text-slate-400 block">Perkara Dalam Pemberesan</span>
+                <span class="text-xs font-semibold text-slate-400 block">Perkara Aktif</span>
                 <span class="text-xl font-extrabold text-slate-900 dark:text-white font-mono">{{ $kpi['total_perkara_aktif'] }} Kasus</span>
                 <span class="text-[11px] text-purple-600 dark:text-purple-400 font-medium block mt-0.5">Pengadilan Niaga</span>
             </div>
@@ -79,14 +55,10 @@
                     <span class="text-xs font-bold text-gold-400 uppercase tracking-wider block mb-1">E-Office Balai Harta Peninggalan Medan</span>
                     <h2 class="text-xl font-extrabold text-white">Selamat Datang di Sistem Informasi UPK & Kepailitan</h2>
                     <p class="text-xs text-slate-300 mt-1 max-w-2xl">
-                        Penatausahaan terpadu pengelolaan dana Uang Pihak Ketiga (UPK), verifikasi 4-tier permohonan klaim dividen pailit, buku kas per register perkara, dan pemantauan aging daluwarsa 30 tahun.
+                        Penatausahaan terpadu pengelolaan dana Uang Pihak Ketiga (UPK), buku kas per register perkara, dan pemantauan aging daluwarsa 30 tahun.
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button @click="adminTab = 'approval'" class="px-4 py-2 rounded-xl bg-[#ffbf00] hover:bg-[#eab308] text-navy-950 text-xs font-bold shadow-md transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-file-signature"></i>
-                        <span>Persetujuan PPK</span>
-                    </button>
                     <button @click="adminTab = 'dana_titipan'" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition-all flex items-center gap-2">
                         <i class="fa-solid fa-scale-balanced text-gold-400"></i>
                         <span>Dana Titipan UPK</span>
@@ -94,40 +66,44 @@
                 </div>
             </div>
 
-            <!-- Ringkasan Cepat: Klaim Prioritas & Titipan Terbaru -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Klaim Perlu Tindakan -->
-                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-sm font-bold text-navy-900 dark:text-white flex items-center gap-2">
-                            <i class="fa-solid fa-clock text-amber-500"></i>
-                            Antrean Persetujuan PPK Terbaru
-                        </h3>
-                        <button @click="adminTab = 'approval'" class="text-xs text-gold-600 dark:text-gold-400 font-bold hover:underline">
-                            Lihat Semua &rarr;
-                        </button>
+            <section aria-labelledby="saldo-layanan-upk-title" class="rounded-2xl border border-slate-200 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                    <div>
+                        <h2 id="saldo-layanan-upk-title" class="font-bold text-navy-900 dark:text-white">Saldo Dana Titipan per Jenis UPK</h2>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Berdasarkan register dana yang belum dicairkan.</p>
                     </div>
-                    <div class="space-y-3">
-                        @forelse($klaimList->take(3) as $k)
-                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                                <div>
-                                    <span class="text-[10px] font-mono font-bold text-navy-700 dark:text-gold-400 block">{{ $k->nomor_tiket }}</span>
-                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200 block">{{ $k->nama_pemohon }}</span>
-                                    <span class="text-[10px] text-slate-400">{{ $k->perkara?->nomor_register_niaga }}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-xs font-mono font-extrabold text-navy-900 dark:text-white block">Rp {{ number_format((float) $k->nominal_diajukan, 0, ',', '.') }}</span>
-                                    <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase {{ $k->status->value === 'dicairkan' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' }}">
-                                        {{ $k->status->label() }}
-                                    </span>
-                                </div>
-                            </div>
-                        @empty
-                            <p class="text-xs text-slate-400 italic py-4 text-center">Tidak ada permohonan klaim dalam antrean.</p>
-                        @endforelse
-                    </div>
+                    <button type="button" @click="adminTab = 'dana_titipan'" class="text-xs font-semibold text-brand-700 hover:underline dark:text-gold-400">Lihat register dana</button>
                 </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            <tr>
+                                <th scope="col" class="px-4 py-2 text-left">Jenis layanan</th>
+                                <th scope="col" class="px-4 py-2 text-right">Register</th>
+                                <th scope="col" class="px-4 py-2 text-right">Saldo tercatat</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                            @foreach($layananUpk as $layanan)
+                                <tr>
+                                    <th scope="row" class="px-4 py-2 text-left font-medium">{{ $layanan['jenis']->label() }}</th>
+                                    <td class="px-4 py-2 text-right tabular-nums text-slate-600 dark:text-slate-300">{{ $layanan['jumlah'] }}</td>
+                                    <td class="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums">Rp {{ number_format($layanan['saldo'], 2, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot class="border-t border-slate-200 bg-slate-50 font-bold dark:border-slate-700 dark:bg-slate-800">
+                            <tr>
+                                <th scope="row" class="px-4 py-2.5 text-left">Total dana titipan</th>
+                                <td class="px-4 py-2.5 text-right tabular-nums">{{ $layananUpk->sum('jumlah') }}</td>
+                                <td class="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">Rp {{ number_format($layananUpk->sum('saldo'), 2, ',', '.') }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
 
+            <div>
                 <!-- Dana Titipan UPK Terbaru -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
                     <div class="flex justify-between items-center mb-4">
@@ -157,106 +133,6 @@
                         @endforelse
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- TAB 1: ALUR PERSETUJUAN KLAIM (4-TIER)     -->
-        <!-- ========================================== -->
-        <div x-show="adminTab === 'approval'" class="p-6">
-            <div class="flex flex-wrap justify-between items-center gap-2 mb-6">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Alur Persetujuan Klaim (4-Tier) - Permohonan Hak UPK</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Alur verifikasi bertingkat: Verifikator &rarr; Kurator &rarr; Pimpinan &rarr; Bendahara (SP2D).</p>
-                </div>
-            </div>
-
-            <!-- Approval Table -->
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-700">
-                        <tr>
-                            <th class="py-3 px-3">Tiket / Tanggal</th>
-                            <th class="py-3 px-3">Kreditur & Pemohon</th>
-                            <th class="py-3 px-3">Perkara / Kas UPK</th>
-                            <th class="py-3 px-3 text-right">Nominal Diajukan</th>
-                            <th class="py-3 px-3 text-center">Status Tahapan</th>
-                            <th class="py-3 px-3 text-center">Tindakan Kewenangan</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        @forelse($klaimList as $klaim)
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                                <td class="py-3.5 px-3">
-                                    <span class="font-extrabold text-brand-700 dark:text-brand-400 font-mono block">{{ $klaim->nomor_tiket }}</span>
-                                    <span class="text-[10px] text-slate-400">{{ $klaim->created_at?->format('d M Y H:i') }}</span>
-                                </td>
-                                <td class="py-3.5 px-3">
-                                    <span class="font-bold text-slate-900 dark:text-white block">{{ $klaim->nama_pemohon }}</span>
-                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">{{ $klaim->hubungan_pemohon->label() }} (Kreditur: {{ $klaim->kreditur?->nama }})</span>
-                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 block font-mono">{{ $klaim->nama_bank }} rek. {{ $klaim->masked_nomor_rekening }}</span>
-                                </td>
-                                <td class="py-3.5 px-3">
-                                    <span class="font-semibold text-slate-800 dark:text-slate-200 block">{{ $klaim->perkara?->nomor_register_niaga }}</span>
-                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">{{ $klaim->perkara?->debiturPailit?->nama }}</span>
-                                </td>
-                                <td class="py-3.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
-                                    Rp {{ number_format((float) $klaim->nominal_diajukan, 0, ',', '.') }}
-                                </td>
-                                <td class="py-3.5 px-3 text-center">
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase
-                                        {{ $klaim->status->value === 'dicairkan' ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300' : ($klaim->status->value === 'ditolak' ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300' : 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300') }}">
-                                        {{ $klaim->status->label() }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-3 text-center">
-                                    <!-- Contextual Action Buttons depending on tier status -->
-                                    <div class="inline-flex gap-1.5 items-center">
-                                        @if($klaim->status->value === 'diajukan')
-                                            <!-- Tier 1 Action -->
-                                            <button @click="processApproval({{ $klaim->id }}, 'verifikasi-berkas', 'Verifikasi Berkas (Tier 1)')" class="px-2.5 py-1 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-[11px] font-bold shadow-sm">
-                                                <i class="fa-solid fa-check-double mr-1"></i> Verifikasi Berkas
-                                            </button>
-                                        @elseif($klaim->status->value === 'verifikasi_berkas')
-                                            <!-- Tier 2 Action -->
-                                            <button @click="processApproval({{ $klaim->id }}, 'validasi-kurator', 'Validasi Hak Kurator (Tier 2)')" class="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-[11px] font-bold shadow-sm">
-                                                <i class="fa-solid fa-stamp mr-1"></i> Validasi Kurator
-                                            </button>
-                                        @elseif($klaim->status->value === 'validasi_kurator')
-                                            <!-- Tier 3 Action -->
-                                            <button @click="processApproval({{ $klaim->id }}, 'setujui-pimpinan', 'Persetujuan Pimpinan (Tier 3)')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold shadow-sm">
-                                                <i class="fa-solid fa-signature mr-1"></i> Setujui Pimpinan
-                                            </button>
-                                        @elseif($klaim->status->value === 'disetujui_pimpinan')
-                                            <!-- Tier 4 Action -->
-                                            <button @click="openSp2dModal({{ $klaim->id }}, '{{ $klaim->nomor_tiket }}', {{ (float) $klaim->nominal_diajukan }})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-sm">
-                                                <i class="fa-solid fa-money-bill-transfer mr-1"></i> Terbitkan SP2D & Cairkan
-                                            </button>
-                                        @elseif($klaim->status->value === 'dicairkan')
-                                            <a href="/klaim/{{ $klaim->id }}/sp2d" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 hover:underline">
-                                                <i class="fa-solid fa-file-pdf"></i> SP2D: {{ $klaim->sp2d_nomor }}
-                                            </a>
-                                        @else
-                                            <span class="text-[11px] text-rose-600 dark:text-rose-400 font-medium">Ditolak: {{ $klaim->alasan_penolakan }}</span>
-                                        @endif
-
-                                        @if(!$klaim->status->isFinal())
-                                            <button @click="rejectClaim({{ $klaim->id }})" title="Tolak Permohonan" class="px-2 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-600 dark:text-rose-400 rounded-lg text-[11px] border border-slate-200 dark:border-slate-700">
-                                                <i class="fa-solid fa-ban"></i>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="py-8 text-center text-slate-400 italic">
-                                    Belum ada permohonan klaim dalam antrean.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
             </div>
         </div>
 
@@ -411,52 +287,143 @@
         <!-- ========================================== -->
         <!-- TAB 4: MASTER PERKARA KEPAILITAN           -->
         <!-- ========================================== -->
-        <div x-show="adminTab === 'perkara'" class="p-6">
-            <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Master Register Perkara Kepailitan</h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200 dark:border-slate-700">
+        <section x-show="adminTab === 'perkara'" x-cloak
+                 x-data="{
+                     searchPerkara: '',
+                     tahapPerkara: '',
+                     cocok(perkara) {
+                         return perkara.dataset.search.includes(this.searchPerkara.trim().toLowerCase())
+                             && (!this.tahapPerkara || this.tahapPerkara === perkara.dataset.stage);
+                     }
+                 }"
+                 aria-labelledby="daftar-perkara-title" class="p-4 sm:p-6 lg:p-8">
+            @php
+                $canEditPerkara = auth()->user()?->hasRole(\App\Enums\UserRole::Admin);
+            @endphp
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 id="daftar-perkara-title" class="text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl">Daftar Perkara Kepailitan</h2>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $perkaras->count() }} perkara terdaftar</p>
+                </div>
+                @if($canEditPerkara)
+                    <form action="{{ route('admin.logout') }}" method="POST">
+                        @csrf
+                        <button class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Keluar</button>
+                    </form>
+                @else
+                    <a href="{{ route('admin.login') }}" class="rounded-lg bg-gold-500 px-3 py-2 text-sm font-semibold text-navy-950 hover:bg-gold-400">Masuk untuk mengubah status</a>
+                @endif
+            </div>
+
+            @if(session('status'))
+                <p role="status" class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">{{ session('status') }}</p>
+            @endif
+            @if($errors->any())
+                <ul role="alert" class="mt-4 list-disc rounded-xl bg-rose-50 py-3 pl-8 pr-4 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if($perkaras->isNotEmpty())
+                <div class="mb-5 mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,16rem)]">
+                    <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Cari perkara
+                        <span class="relative mt-1.5 block">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+                            <input type="search" x-model="searchPerkara" placeholder="Nama debitur atau nomor register"
+                                   class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm font-normal dark:border-slate-700 dark:bg-slate-950">
+                        </span>
+                    </label>
+                    <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Tahap perkara
+                        <select x-model="tahapPerkara" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal dark:border-slate-700 dark:bg-slate-950">
+                            <option value="">Semua tahap</option>
+                            @foreach(\App\Enums\PerkaraStatus::stages() as $stage)
+                                <option value="{{ $stage->value }}">{{ $stage->label() }}</option>
+                            @endforeach
+                            @if($perkaras->contains(fn ($perkara) => $perkara->status->stage() === null))
+                                <option value="belum_dikonfirmasi">Belum dikonfirmasi</option>
+                            @endif
+                        </select>
+                    </label>
+                </div>
+            @endif
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                <table class="w-full min-w-[760px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         <tr>
-                            <th class="py-3 px-3">Nomor Register / Pengadilan</th>
-                            <th class="py-3 px-3">Debitur Pailit</th>
-                            <th class="py-3 px-3">Kurator Penata Kelola</th>
-                            <th class="py-3 px-3 text-center">Status</th>
-                            <th class="py-3 px-3 text-right">Saldo Kas Boedel</th>
-                            <th class="py-3 px-3 text-center">Statistik</th>
+                            <th scope="col" class="px-3 py-2.5">Perkara</th>
+                            <th scope="col" class="px-3 py-2.5">Kurator</th>
+                            <th scope="col" class="px-3 py-2.5">Tahap</th>
+                            <th scope="col" class="whitespace-nowrap px-3 py-2.5 text-right">Saldo Kas Boedel</th>
+                            <th scope="col" class="px-3 py-2.5">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        @foreach($perkaras as $perk)
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                                <td class="py-3.5 px-3">
-                                    <span class="font-bold text-slate-900 dark:text-white font-mono block">{{ $perk->nomor_register_niaga }}</span>
-                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">{{ $perk->pengadilan_niaga }}</span>
+                        @forelse($perkaras as $perk)
+                            @php
+                                $stage = $perk->status->stage();
+                                $stageClasses = match ($stage) {
+                                    \App\Enums\PerkaraStatus::Pengurusan => 'bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
+                                    \App\Enums\PerkaraStatus::Pemberesan => 'bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300',
+                                    \App\Enums\PerkaraStatus::Pengakhiran => 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+                                    default => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                                };
+                                $searchText = mb_strtolower($perk->nomor_register_niaga.' '.$perk->debiturPailit?->nama);
+                            @endphp
+                            <tr data-search="{{ $searchText }}" data-stage="{{ $stage?->value ?? 'belum_dikonfirmasi' }}"
+                                x-show="cocok($el)" x-data tabindex="0" aria-haspopup="dialog"
+                                @click="if (!$event.target.closest('button, a, dialog, form, input, select, textarea')) $refs.detailPerkara.showModal()"
+                                @keydown.enter.self.prevent="$refs.detailPerkara.showModal()"
+                                @keydown.space.self.prevent="$refs.detailPerkara.showModal()"
+                                class="cursor-pointer hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-500 dark:hover:bg-slate-800/50">
+                                <th scope="row" class="px-3 py-2.5 text-left">
+                                    <span class="block font-bold text-slate-900 dark:text-white">{{ $perk->debiturPailit?->nama }}</span>
+                                    <span class="block break-words text-xs font-normal text-slate-600 dark:text-slate-300">{{ $perk->nomor_register_niaga }}</span>
+                                    <span class="block text-xs font-normal text-slate-500 dark:text-slate-400">{{ $perk->pengadilan_niaga }}</span>
+                                    @include('dashboard.perkara-detail-modal', ['perkara' => $perk, 'stage' => $stage])
+                                </th>
+                                <td class="px-3 py-2.5 text-xs text-slate-700 dark:text-slate-300">{{ $perk->kurator?->name ?? 'BHP / Kurator' }}</td>
+                                <td class="px-3 py-2.5">
+                                    <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold {{ $stageClasses }}">{{ $stage?->label() ?? 'Belum dikonfirmasi' }}</span>
+                                    @if($stage === null)
+                                        <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">Data lama: Inkracht</span>
+                                    @endif
                                 </td>
-                                <td class="py-3.5 px-3">
-                                    <span class="font-bold text-slate-800 dark:text-slate-200">{{ $perk->debiturPailit?->nama }}</span>
+                                <td class="whitespace-nowrap px-3 py-2.5 text-right">
+                                    <span class="block font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">Rp {{ number_format((float) ($perk->subBukuKasUpk?->saldo_tersimpan ?? 0), 0, ',', '.') }}</span>
+                                    <span class="block text-xs text-slate-500 dark:text-slate-400">{{ $perk->krediturs_count }} kreditur · {{ count($perk->aset_lelang ?? []) }} objek lelang</span>
                                 </td>
-                                <td class="py-3.5 px-3 text-slate-600 dark:text-slate-400">
-                                    {{ $perk->kurator?->name ?? 'BHP / Kurator' }}
-                                </td>
-                                <td class="py-3.5 px-3 text-center">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                        {{ $perk->status->label() }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-3 text-right font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                                    Rp {{ number_format((float) ($perk->subBukuKasUpk?->saldo_tersimpan ?? 0), 0, ',', '.') }}
-                                </td>
-                                <td class="py-3.5 px-3 text-center">
-                                    <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                                        {{ $perk->krediturs_count }} Kreditur • {{ $perk->permohonan_klaims_count }} Klaim
-                                    </span>
+                                <td class="px-3 py-2.5">
+                                    <div class="flex items-center gap-1.5">
+                                        @if($canEditPerkara)
+                                            @include('dashboard.perkara-status-form', ['perkara' => $perk])
+                                        @endif
+                                        <button type="button" @click="openAsetLelangModal({{ $perk->id }}, @js($perk->nomor_register_niaga))"
+                                                title="Tambah aset lelang" aria-label="Tambah aset lelang"
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-xs hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
+                                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Belum ada perkara terdaftar.</td>
+                            </tr>
+                        @endforelse
+                        @if($perkaras->isNotEmpty())
+                            <tr x-cloak x-show="!Array.from($el.parentElement.querySelectorAll('tr[data-stage]')).some(perkara => cocok(perkara))">
+                                <td colspan="5" role="status" class="px-3 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Tidak ada perkara yang cocok dengan pencarian atau tahap yang dipilih.</td>
+                            </tr>
+                        @endif
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
         <!-- ========================================== -->
         <!-- TAB 5: AUDIT TRAIL LOG                     -->
@@ -511,9 +478,9 @@
                 </button>
             </div>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto overflow-y-auto max-h-[480px] rounded-xl border border-slate-100 dark:border-slate-800">
                 <table class="w-full text-left border-collapse">
-                    <thead>
+                    <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-950">
                         <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                             <th class="py-3 px-3">No. Register / Tanggal</th>
                             <th class="py-3 px-3">Nama Subjek Hukum UPK</th>
@@ -534,10 +501,13 @@
                                 </td>
                                 <td class="py-3 px-3">
                                     <span class="font-bold text-slate-900 dark:text-white block">{{ $dt->nama_subjek_hukum }}</span>
+                                    <span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300 text-[10px] font-bold">
+                                        {{ $dt->jenis_upk->label() }}
+                                    </span>
                                     @if($dt->perkara)
-                                        <span class="text-[10px] text-brand-600 dark:text-brand-400 font-mono">{{ $dt->perkara->nomor_register_niaga }}</span>
+                                        <span class="text-[10px] text-brand-600 dark:text-brand-400 font-mono block mt-0.5">{{ $dt->perkara->nomor_register_niaga }}</span>
                                     @else
-                                        <span class="text-[10px] text-slate-400">Penitipan Non-Perkara / Langsung</span>
+                                        <span class="text-[10px] text-slate-400 block mt-0.5">Penitipan Non-Perkara / Langsung</span>
                                     @endif
                                 </td>
                                 <td class="py-3 px-3 text-slate-700 dark:text-slate-300">
@@ -598,6 +568,18 @@
                             </label>
                             <input type="text" x-model="danaTitipanForm.nama_subjek_hukum" required placeholder="Contoh: PT Semesta Sentosa Pailit / Budi Santoso"
                                    class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                                Jenis Layanan UPK <span class="text-rose-500">*</span>
+                            </label>
+                            <select x-model="danaTitipanForm.jenis_upk" required
+                                    class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
+                                @foreach (\App\Enums\JenisUpk::cases() as $jenisUpk)
+                                    <option value="{{ $jenisUpk->value }}">{{ $jenisUpk->label() }}</option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <div>
@@ -721,34 +703,73 @@
         </div>
     </div>
 
-    <!-- Modal Form: Penerbitan SP2D & Pencairan (Tier 4) -->
-    <div x-show="isSp2dModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
+    <!-- Modal Form: Tambah Aset (Objek Lelang) Perkara -->
+    <div x-show="isAsetLelangModalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto">
         <div class="flex items-center justify-center min-h-screen px-4 p-0">
-            <div @click="isSp2dModalOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
-            <div class="inline-block bg-white dark:bg-slate-900 rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:max-w-md sm:w-full border border-slate-200 dark:border-slate-800 relative z-10">
-                <div class="bg-gradient-to-r from-emerald-900 to-emerald-700 px-6 py-4 text-white flex justify-between items-center">
-                    <h3 class="text-sm font-bold">Penerbitan SP2D & Pencairan Kas UPK</h3>
-                    <button @click="isSp2dModalOpen = false" class="text-emerald-200 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            <div @click="isAsetLelangModalOpen = false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+            <div class="inline-block bg-white dark:bg-slate-900 rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:max-w-lg sm:w-full border border-slate-200 dark:border-slate-800 relative z-10">
+                <div class="bg-[#0d1b38] px-6 py-4 text-white flex justify-between items-center border-b border-amber-400/30">
+                    <div>
+                        <h3 class="text-sm font-bold">Tambah Aset (Objek Lelang)</h3>
+                        <p class="text-[11px] text-amber-300 font-mono" x-text="asetLelangForm.nomor_register"></p>
+                    </div>
+                    <button type="button" @click="isAsetLelangModalOpen = false" class="text-slate-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <form @submit.prevent="submitSp2dForm()" class="p-6 space-y-4">
-                    <div class="p-3 bg-emerald-50 dark:bg-emerald-950/60 rounded-xl border border-emerald-200 dark:border-emerald-800 text-xs">
-                        <span class="text-slate-600 dark:text-slate-300 block">Klaim Tiket: <strong x-text="sp2dForm.ticketNumber"></strong></span>
-                        <span class="text-slate-600 dark:text-slate-300 block mt-0.5">Nominal Pencairan: <strong class="text-emerald-800 dark:text-emerald-300 font-mono text-sm" x-text="formatRupiah(sp2dForm.nominal)"></strong></span>
-                    </div>
-
+                <form @submit.prevent="submitAsetLelangForm()" class="p-6 space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor SP2D / Voucher</label>
-                        <input type="text" x-model="sp2dForm.sp2d_nomor" required placeholder="Contoh: SP2D/UPK/2026/03/001" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5 font-mono">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Objek Lelang <span class="text-rose-500">*</span></label>
+                        <input type="text" x-model="asetLelangForm.nama" required placeholder="Contoh: Tanah & Bangunan Gudang (SHGB No. 12)"
+                               class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
                     </div>
-
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kategori Aset <span class="text-rose-500">*</span></label>
+                            <select x-model="asetLelangForm.kategori" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
+                                <option value="Tanah & Bangunan">Tanah &amp; Bangunan</option>
+                                <option value="Mesin & Inventaris">Mesin &amp; Inventaris</option>
+                                <option value="Kendaraan Operasional">Kendaraan Operasional</option>
+                                <option value="Aset Lainnya">Aset Lainnya</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nilai Limit / Taksiran (Rp) <span class="text-rose-500">*</span></label>
+                            <input type="number" step="0.01" min="0" x-model="asetLelangForm.nilai_limit" required placeholder="500000000"
+                                   class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5 font-mono">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Status Lelang <span class="text-rose-500">*</span></label>
+                            <select x-model="asetLelangForm.status" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
+                                <option value="Terdaftar Boedel">Terdaftar Boedel</option>
+                                <option value="Siap Lelang KPKNL">Siap Lelang KPKNL</option>
+                                <option value="Dalam Proses Lelang">Dalam Proses Lelang</option>
+                                <option value="Terjual Lelang KPKNL">Terjual Lelang KPKNL</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ilustrasi / Foto Objek</label>
+                            <select x-model="asetLelangForm.gambar" class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
+                                <option value="/images/aset-lelang/pabrik-baja.svg">Tanah &amp; Bangunan Pabrik</option>
+                                <option value="/images/aset-lelang/gudang-logistik.svg">Gudang Logistik</option>
+                                <option value="/images/aset-lelang/mesin-cnc.svg">Mesin &amp; Inventaris</option>
+                                <option value="/images/aset-lelang/truk-kontainer.svg">Kendaraan / Truk</option>
+                            </select>
+                        </div>
+                    </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Tanggal SP2D</label>
-                        <input type="date" x-model="sp2dForm.sp2d_tanggal" required class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Unggah Foto Custom (Opsional)</label>
+                        <input type="file" accept="image/*" @change="asetLelangFile = $event.target.files[0]"
+                               class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-300 p-2">
                     </div>
-
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Lokasi Objek</label>
+                        <input type="text" x-model="asetLelangForm.lokasi" placeholder="Alamat atau lokasi penyimpanan aset"
+                               class="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white p-2.5">
+                    </div>
                     <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                        <button type="button" @click="isSp2dModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300">Batal</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Cairkan Kas Sekarang</button>
+                        <button type="button" @click="isAsetLelangModalOpen = false" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-[#ffbf00] hover:bg-[#eab308] text-navy-950 text-xs font-bold">Simpan Objek Lelang</button>
                     </div>
                 </form>
             </div>
@@ -762,9 +783,67 @@
 <script>
 function backOfficeApp() {
     return {
-        adminTab: 'approval',
+        adminTab: @js(request()->query('tab') === 'perkara' ? 'perkara' : 'ringkasan'),
         isSidebarOpen: false,
         isDark: document.documentElement.classList.contains('dark'),
+        isAsetLelangModalOpen: false,
+        asetLelangFile: null,
+        asetLelangForm: {
+            perkara_id: null,
+            nomor_register: '',
+            nama: '',
+            kategori: 'Tanah & Bangunan',
+            nilai_limit: '',
+            lokasi: '',
+            status: 'Siap Lelang KPKNL',
+            gambar: '/images/aset-lelang/pabrik-baja.svg',
+        },
+        openAsetLelangModal(perkaraId, nomorRegister) {
+            this.asetLelangFile = null;
+            this.asetLelangForm = {
+                perkara_id: perkaraId,
+                nomor_register: nomorRegister,
+                nama: '',
+                kategori: 'Tanah & Bangunan',
+                nilai_limit: '',
+                lokasi: '',
+                status: 'Siap Lelang KPKNL',
+                gambar: '/images/aset-lelang/pabrik-baja.svg',
+            };
+            this.isAsetLelangModalOpen = true;
+        },
+        async submitAsetLelangForm() {
+            const formData = new FormData();
+            formData.append('nama', this.asetLelangForm.nama);
+            formData.append('kategori', this.asetLelangForm.kategori);
+            formData.append('nilai_limit', this.asetLelangForm.nilai_limit);
+            formData.append('lokasi', this.asetLelangForm.lokasi || '');
+            formData.append('status', this.asetLelangForm.status);
+            formData.append('gambar', this.asetLelangForm.gambar || '');
+            if (this.asetLelangFile) {
+                formData.append('gambar_file', this.asetLelangFile);
+            }
+
+            try {
+                const response = await fetch(`/api/v1/perkara/${this.asetLelangForm.perkara_id}/aset-lelang`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: formData
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    alert(data.message || 'Gagal menambahkan objek lelang.');
+                } else {
+                    alert('Objek lelang berhasil ditambahkan dan ditampilkan di halaman detail perkara.');
+                    window.location.reload();
+                }
+            } catch (err) {
+                alert('Terjadi kesalahan jaringan.');
+            }
+        },
 
         toggleTheme() {
             if (document.documentElement.classList.contains('dark')) {
@@ -781,6 +860,7 @@ function backOfficeApp() {
         // Dana Titipan UPK Modal & Form
         isDanaTitipanModalOpen: false,
         danaTitipanForm: {
+            jenis_upk: 'harta_lainnya',
             nama_subjek_hukum: '',
             asal_perolehan: '',
             nominal: '',
@@ -799,6 +879,7 @@ function backOfficeApp() {
             daluwarsaDate.setFullYear(daluwarsaYear);
 
             this.danaTitipanForm = {
+                jenis_upk: 'harta_lainnya',
                 nama_subjek_hukum: '',
                 asal_perolehan: '',
                 nominal: '',
@@ -853,16 +934,6 @@ function backOfficeApp() {
             referensi_voucher: '',
         },
 
-        // SP2D Modal
-        isSp2dModalOpen: false,
-        sp2dForm: {
-            klaimId: null,
-            ticketNumber: '',
-            nominal: 0,
-            sp2d_nomor: '',
-            sp2d_tanggal: new Date().toISOString().split('T')[0],
-        },
-
         openMutasiModal() {
             this.isMutasiModalOpen = true;
         },
@@ -888,101 +959,6 @@ function backOfficeApp() {
                 }
             } catch (err) {
                 alert('Terjadi kesalahan koneksi.');
-            }
-        },
-
-        async processApproval(klaimId, endpoint, stepName) {
-            const catatan = prompt(`Konfirmasi ${stepName}:\nMasukkan catatan verifikasi:`, 'Disetujui dan telah memenuhi ketentuan.');
-            if (catatan === null) return;
-
-            try {
-                const response = await fetch(`/api/v1/klaim/${klaimId}/${endpoint}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({
-                        approved: true,
-                        catatan: catatan
-                    })
-                });
-
-                const data = await response.json();
-                if (!response.ok) {
-                    alert(data.message || 'Gagal memproses persetujuan.');
-                } else {
-                    alert(`${stepName} berhasil diproses.`);
-                    window.location.reload();
-                }
-            } catch (err) {
-                alert('Terjadi kesalahan jaringan.');
-            }
-        },
-
-        async rejectClaim(klaimId) {
-            const alasan = prompt('Masukkan alasan penolakan permohonan klaim:');
-            if (!alasan) return;
-
-            try {
-                const response = await fetch(`/api/v1/klaim/${klaimId}/verifikasi-berkas`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({
-                        approved: false,
-                        alasan_penolakan: alasan
-                    })
-                });
-
-                const data = await response.json();
-                if (!response.ok) {
-                    alert(data.message || 'Gagal menolak klaim.');
-                } else {
-                    alert('Permohonan klaim telah ditolak.');
-                    window.location.reload();
-                }
-            } catch (err) {
-                alert('Terjadi kesalahan jaringan.');
-            }
-        },
-
-        openSp2dModal(klaimId, ticketNumber, nominal) {
-            this.sp2dForm.klaimId = klaimId;
-            this.sp2dForm.ticketNumber = ticketNumber;
-            this.sp2dForm.nominal = nominal;
-            this.sp2dForm.sp2d_nomor = 'SP2D/UPK/' + new Date().getFullYear() + '/' + String(klaimId).padStart(4, '0');
-            this.isSp2dModalOpen = true;
-        },
-
-        async submitSp2dForm() {
-            try {
-                const response = await fetch(`/api/v1/klaim/${this.sp2dForm.klaimId}/cairkan-dana`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({
-                        sp2d_nomor: this.sp2dForm.sp2d_nomor,
-                        sp2d_tanggal: this.sp2dForm.sp2d_tanggal
-                    })
-                });
-
-                const data = await response.json();
-                if (!response.ok) {
-                    alert(data.message || 'Gagal mencairkan dana.');
-                } else {
-                    alert('Dana berhasil dicairkan dan SP2D resmi diterbitkan.');
-                    window.location.reload();
-                }
-            } catch (err) {
-                alert('Terjadi kesalahan jaringan.');
             }
         },
 

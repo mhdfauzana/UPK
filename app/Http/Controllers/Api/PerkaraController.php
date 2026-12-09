@@ -89,6 +89,7 @@ class PerkaraController extends Controller
             'nominal_dibantah' => ['nullable', 'numeric', 'gte:0'],
             'status' => ['nullable', new Enum(TagihanStatus::class)],
             'catatan_kurator' => ['nullable', 'string'],
+            'repo_dokumen' => ['nullable', 'string', 'max:255'],
         ]);
 
         $validated['jenis_kreditur'] = JenisKreditur::from((string) $validated['jenis_kreditur']);
@@ -127,6 +128,46 @@ class PerkaraController extends Controller
         return response()->json([
             'message' => 'Hak dividen kreditur berhasil ditetapkan.',
             'data' => $dividen,
+        ], 201);
+    }
+
+    /**
+     * Add an auction asset (objek lelang) to a bankruptcy case.
+     */
+    public function storeAsetLelang(Request $request, Perkara $perkara): JsonResponse
+    {
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', 'max:100'],
+            'nilai_limit' => ['required', 'numeric', 'min:0'],
+            'lokasi' => ['nullable', 'string', 'max:255'],
+            'status' => ['required', 'string', 'max:100'],
+            'gambar' => ['nullable', 'string', 'max:255'],
+            'gambar_file' => ['nullable', 'image', 'max:2048'],
+        ]);
+
+        $gambarPath = $validated['gambar'] ?? null;
+        if ($request->hasFile('gambar_file')) {
+            $stored = $request->file('gambar_file')->store('aset-lelang', 'public');
+            $gambarPath = '/storage/'.$stored;
+        }
+
+        $asetList = $perkara->aset_lelang ?? [];
+        $asetBaru = [
+            'nama' => $validated['nama'],
+            'kategori' => $validated['kategori'],
+            'nilai_limit' => (float) $validated['nilai_limit'],
+            'lokasi' => $validated['lokasi'] ?? null,
+            'status' => $validated['status'],
+            'gambar' => $gambarPath,
+        ];
+        $asetList[] = $asetBaru;
+
+        $perkara->update(['aset_lelang' => $asetList]);
+
+        return response()->json([
+            'message' => 'Aset objek lelang berhasil ditambahkan.',
+            'data' => $asetBaru,
         ], 201);
     }
 }

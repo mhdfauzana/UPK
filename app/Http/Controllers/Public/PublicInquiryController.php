@@ -17,19 +17,25 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class PublicInquiryController extends Controller
 {
     /**
-     * Search for unclaimed UPK / dividend funds using NIK or NPWP.
-     * Complies with PDP regulations through SHA-256 hash lookup and data masking.
+     * Search for unclaimed UPK / dividend funds by name (privacy-first) or legacy NIK/NPWP hash.
      */
     public function searchHakUpk(InquiryNikRequest $request): AnonymousResourceCollection|JsonResponse
     {
-        $nikNpwp = (string) $request->input('nik_npwp');
-        $hash = Kreditur::hashNikNpwp($nikNpwp);
+        $nama = trim((string) $request->input('nama', ''));
 
-        $krediturIds = Kreditur::where('nik_npwp_hash', $hash)->pluck('id');
+        if ($nama !== '') {
+            $krediturIds = Kreditur::query()
+                ->whereRaw('LOWER(nama) LIKE ?', ['%'.mb_strtolower($nama).'%'])
+                ->pluck('id');
+        } else {
+            $nikNpwp = (string) $request->input('nik_npwp');
+            $hash = Kreditur::hashNikNpwp($nikNpwp);
+            $krediturIds = Kreditur::where('nik_npwp_hash', $hash)->pluck('id');
+        }
 
         if ($krediturIds->isEmpty()) {
             return response()->json([
-                'message' => 'Tidak ditemukan alokasi dana UPK / dividen kepailitan untuk identitas yang dimasukkan.',
+                'message' => 'Tidak ditemukan alokasi dana UPK / dividen kepailitan untuk nama yang dimasukkan.',
                 'data' => [],
             ], 404);
         }

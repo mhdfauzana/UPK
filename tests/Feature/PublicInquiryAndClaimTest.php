@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Enums\HubunganPemohon;
 use App\Enums\JenisKreditur;
 use App\Enums\PerkaraStatus;
 use App\Enums\TagihanStatus;
@@ -89,66 +88,10 @@ class PublicInquiryAndClaimTest extends TestCase
             ->assertJsonPath('data.0.debitur.nama', 'PT Harapan Bangsa Sentosa');
     }
 
-    public function test_public_can_search_unclaimed_funds_by_nik_with_pdp_masking(): void
+    public function test_public_claim_and_fund_lookup_endpoints_are_closed(): void
     {
-        $response = $this->postJson('/api/public/inquiry/search-hak', [
-            'nik_npwp' => '3273011234560001',
-        ]);
-
-        $response->assertStatus(200)
-            ->assertJsonPath('data.0.dividen_hak_id', $this->dividen->id)
-            ->assertJsonPath('data.0.is_claimed', false);
-
-        $this->assertEquals(75000000.00, $response->json('data.0.nominal_dividen'));
-
-        // Verify PDP masking on NIK in response: must not reveal full NIK
-        $maskedNik = $response->json('data.0.kreditur.nik_npwp_masked');
-        $this->assertStringContainsString('*', $maskedNik);
-        $this->assertStringStartsWith('3273', $maskedNik);
-        $this->assertStringEndsWith('01', $maskedNik);
-    }
-
-    public function test_public_cannot_find_unregistered_nik(): void
-    {
-        $response = $this->postJson('/api/public/inquiry/search-hak', [
-            'nik_npwp' => '9999999999999999',
-        ]);
-
-        $response->assertStatus(404);
-    }
-
-    public function test_public_can_submit_claim_and_track_status(): void
-    {
-        // 1. Submit claim online
-        $claimResponse = $this->postJson('/api/public/klaim', [
-            'dividen_hak_id' => $this->dividen->id,
-            'nama_pemohon' => 'Hendra Gunawan',
-            'nik_pemohon' => '3273011234560001',
-            'hubungan_pemohon' => HubunganPemohon::DiriSendiri->value,
-            'nama_bank' => 'Bank BCA',
-            'nomor_rekening' => '5420123456',
-            'atas_nama_rekening' => 'Hendra Gunawan',
-        ]);
-
-        $claimResponse->assertStatus(201)
-            ->assertJsonPath('data.status.code', 'diajukan')
-            ->assertJsonPath('data.status.step', 1);
-
-        $nomorTiket = $claimResponse->json('nomor_tiket');
-        $this->assertNotEmpty($nomorTiket);
-
-        // 2. Track claim status via ticket
-        $trackResponse = $this->getJson("/api/public/inquiry/track-klaim/{$nomorTiket}");
-
-        $trackResponse->assertStatus(200)
-            ->assertJsonPath('data.nomor_tiket', $nomorTiket)
-            ->assertJsonPath('data.status.code', 'diajukan');
-
-        $this->assertEquals(75000000.00, $trackResponse->json('data.nominal'));
-
-        // Verify account masking on tracker
-        $maskedAcc = $trackResponse->json('data.rekening_tujuan.nomor_masked');
-        $this->assertStringContainsString('*', $maskedAcc);
-        $this->assertStringEndsWith('456', $maskedAcc);
+        $this->postJson('/api/public/inquiry/search-hak', ['nama' => 'Hendra Gunawan'])->assertNotFound();
+        $this->postJson('/api/public/klaim', ['dividen_hak_id' => $this->dividen->id])->assertNotFound();
+        $this->getJson('/api/public/inquiry/track-klaim/UPK-123')->assertNotFound();
     }
 }

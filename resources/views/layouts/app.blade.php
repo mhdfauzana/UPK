@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Sistem Informasi UPK & Kepailitan - Kementerian Hukum RI')</title>
+    <title>@yield('title', 'Sistem Informasi Penatausahaan Uang Pihak Ketiga dan Kepailitan')</title>
 
     <!-- Tailwind CSS Play CDN & Inter Font -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -127,7 +127,7 @@
                         Beranda
                     </a>
                     <a href="{{ route('portal.index') }}#layanan-mandiri" class="px-3.5 py-2 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:text-navy-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-navy-900/60">
-                        Cek Hak Dana UPK
+                        Hubungi Petugas
                     </a>
                     <a href="{{ route('portal.index') }}#transparansi-upk" class="px-3.5 py-2 text-sm font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:text-navy-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-navy-900/60">
                         Transparansi UPK
@@ -204,7 +204,7 @@
                 <div>
                     <h4 class="text-gold-400 text-xs font-bold uppercase tracking-wider mb-3">Layanan Publik</h4>
                     <ul class="space-y-2 text-xs">
-                        <li><a href="{{ route('portal.index') }}#layanan-mandiri" class="hover:text-white transition-colors">Cek Hak Dana (NIK/NPWP)</a></li>
+                        <li><a href="{{ route('portal.index') }}#layanan-mandiri" class="hover:text-white transition-colors">Informasi via WhatsApp</a></li>
                         <li><a href="{{ route('portal.index') }}#transparansi-upk" class="hover:text-white transition-colors">Data Transparansi UPK</a></li>
                         <li><a href="{{ route('portal.index') }}#katalog-perkara" class="hover:text-white transition-colors">Katalog Putusan Pailit</a></li>
                         <li><a href="{{ route('portal.regulasi') }}" class="hover:text-white transition-colors">Regulasi & Formulir SOP</a></li>

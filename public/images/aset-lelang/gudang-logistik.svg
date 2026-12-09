@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#0b2545"/>
+  <rect x="0" y="275" width="640" height="85" fill="#07162c"/>
+  <rect x="75" y="125" width="330" height="150" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+  <polygon points="65,125 240,70 415,125" fill="#0f172a" stroke="#ffbf00" stroke-width="2"/>
+  <rect x="115" y="175" width="110" height="100" fill="#334155" stroke="#ffbf00" stroke-width="2"/>
+  <line x1="115" y1="200" x2="225" y2="200" stroke="#64748b" stroke-width="2"/>
+  <line x1="115" y1="225" x2="225" y2="225" stroke="#64748b" stroke-width="2"/>
+  <line x1="115" y1="250" x2="225" y2="250" stroke="#64748b" stroke-width="2"/>
+  <rect x="430" y="195" width="130" height="80" fill="#d97706" stroke="#fde047" stroke-width="2"/>
+  <rect x="445" y="135" width="115" height="60" fill="#0284c7" stroke="#bae0fd" stroke-width="2"/>
+  <text x="32" y="325" fill="#fde047" font-family="sans-serif" font-size="14" font-weight="bold">OBJEK LELANG &bull; GUDANG LOGISTIK &amp; KONTAINER</text>
+</svg>

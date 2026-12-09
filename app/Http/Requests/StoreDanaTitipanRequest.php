@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Enums\JenisUpk;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreDanaTitipanRequest extends FormRequest
 {
@@ -25,6 +27,7 @@ class StoreDanaTitipanRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'jenis_upk' => ['required', Rule::enum(JenisUpk::class)],
             'nama_subjek_hukum' => ['required', 'string', 'max:255'],
             'asal_perolehan' => ['required', 'string', 'max:255'],
             'nominal' => ['required', 'numeric', 'min:0.01'],
@@ -44,6 +47,7 @@ class StoreDanaTitipanRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'jenis_upk' => 'Jenis Layanan UPK',
             'nama_subjek_hukum' => 'Nama Subjek Hukum UPK',
             'asal_perolehan' => 'Asal Perolehan',
             'nominal' => 'Nominal',

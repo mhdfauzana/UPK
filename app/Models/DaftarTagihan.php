@@ -27,6 +27,7 @@ class DaftarTagihan extends Model
         'nominal_dibantah',
         'status',
         'catatan_kurator',
+        'repo_dokumen',
     ];
 
     /**

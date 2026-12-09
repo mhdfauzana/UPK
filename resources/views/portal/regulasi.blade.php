@@ -11,7 +11,7 @@
             <i class="fa-solid fa-book-bookmark text-xs"></i> Panduan Resmi & Legalitas
         </span>
         <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-3">
-            Pusat Regulasi, SOP & Template Dokumen Klaim UPK
+            Pusat Regulasi, SOP & Dokumen UPK
         </h1>
         <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
             Pedoman tata laksana pencairan Uang Pihak Ketiga (UPK), dasar hukum kepailitan, serta format formulir baku yang dipersyaratkan oleh Balai Harta Peninggalan & Pengadilan Niaga.
@@ -77,9 +77,9 @@
             <!-- Step 1 -->
             <div class="relative bg-slate-50 dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
                 <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-black text-xs flex items-center justify-center mb-3">1</div>
-                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Pencarian & Registrasi</h4>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Tanya Informasi Hak Dana</h4>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                    Kreditur mencari hak dividen dengan NIK/Nama melalui portal publik dan mengisi formulir pengajuan online beserta unggahan berkas KTP & Buku Tabungan.
+                    Kreditur menghubungi petugas melalui WhatsApp untuk menanyakan hak dividen dan mendapatkan arahan terkait persyaratan serta tindak lanjut.
                 </p>
             </div>
 

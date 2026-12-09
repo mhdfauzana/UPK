@@ -16,9 +16,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PortalController::class, 'index'])->name('portal.index');
 Route::get('/perkara/{perkara}', [PortalController::class, 'showPerkara'])->name('portal.perkara.show');
 Route::get('/regulasi', [PortalController::class, 'regulasi'])->name('portal.regulasi');
-Route::get('/inquiry/cetak-tanda-terima/{nomorTiket}', [PortalController::class, 'cetakTandaTerima'])->name('inquiry.tanda-terima');
 
 // Back-Office Dashboard
+Route::get('/admin/masuk', [DashboardController::class, 'showAdminLogin'])->name('admin.login');
+Route::post('/admin/masuk', [DashboardController::class, 'loginAdmin'])->middleware('throttle:6,1')->name('admin.login.store');
+Route::post('/admin/keluar', [DashboardController::class, 'logoutAdmin'])->name('admin.logout');
+Route::patch('/admin/perkara/{perkara}/status', [DashboardController::class, 'updatePerkaraStatus'])->name('admin.perkara.status');
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
 Route::get('/admin', [DashboardController::class, 'index'])->name('admin.index');
-Route::get('/klaim/{klaim}/sp2d', [DashboardController::class, 'cetakSp2d'])->name('klaim.sp2d');

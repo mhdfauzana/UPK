@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Workspace - BHP MEDAN E-Office')</title>
+    <title>@yield('title', 'Admin Workspace - Sistem Informasi Penatausahaan Uang Pihak Ketiga dan Kepailitan')</title>
 
     <!-- Tailwind CSS Play CDN & Inter Font -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -136,26 +136,12 @@
                         </div>
                     </div>
 
-                    <!-- Group 2: SURAT & PERSETUJUAN -->
+                    <!-- Group 2: PENATAUSAHAAN -->
                     <div>
                         <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block px-3 mb-2">
-                            SURAT
+                            PENATAUSAHAAN
                         </span>
                         <div class="space-y-1">
-                            <!-- Persetujuan PPK / Klaim 4-Tier (Signature Yellow Pill saat aktif) -->
-                            <button @click="adminTab = 'approval'; isSidebarOpen = false"
-                                    :class="adminTab === 'approval' ? 'bg-[#ffbf00] text-[#0d1b38] font-bold shadow-md' : 'text-slate-200 hover:bg-white/5 hover:text-white font-medium'"
-                                    class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs text-left transition-all">
-                                <i class="fa-solid fa-file-signature text-sm" :class="adminTab === 'approval' ? 'text-[#0d1b38]' : 'text-slate-300'"></i>
-                                <span class="flex-1">Persetujuan PPK</span>
-                                @if(isset($kpi) && ($kpi['klaim_perlu_tindakan'] ?? 0) > 0)
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
-                                          :class="adminTab === 'approval' ? 'bg-[#0d1b38] text-white' : 'bg-amber-500 text-white'">
-                                        {{ $kpi['klaim_perlu_tindakan'] }}
-                                    </span>
-                                @endif
-                            </button>
-
                             <!-- Dana Titipan UPK Transparansi -->
                             <button @click="adminTab = 'dana_titipan'; isSidebarOpen = false"
                                     :class="adminTab === 'dana_titipan' ? 'bg-[#ffbf00] text-[#0d1b38] font-bold shadow-md' : 'text-slate-200 hover:bg-white/5 hover:text-white font-medium'"
@@ -256,7 +242,7 @@
                     <span class="text-slate-400">E-Office</span>
                     <span class="text-slate-300">/</span>
                     <span class="font-bold text-navy-900 dark:text-gold-400 uppercase tracking-wider"
-                          x-text="adminTab === 'ringkasan' ? 'Beranda Ringkasan' : (adminTab === 'approval' ? 'Persetujuan PPK / Klaim (4-Tier)' : (adminTab === 'dana_titipan' ? 'Dana Titipan UPK (Transparansi)' : (adminTab === 'buku_kas' ? 'Buku Kas & Mutasi' : (adminTab === 'aging' ? 'Aging Analysis' : (adminTab === 'perkara' ? 'Daftar Perkara' : 'Audit Trail')))))">
+                          x-text="adminTab === 'ringkasan' ? 'Beranda Ringkasan' : (adminTab === 'dana_titipan' ? 'Dana Titipan UPK (Transparansi)' : (adminTab === 'buku_kas' ? 'Buku Kas & Mutasi' : (adminTab === 'aging' ? 'Aging Analysis' : (adminTab === 'perkara' ? 'Daftar Perkara' : 'Audit Trail'))))">
                     </span>
                 </div>
 

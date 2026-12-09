@@ -37,6 +37,7 @@ class PerkaraService
      *     kurator_id?: int|null,
      *     deskripsi?: string|null,
      *     agenda_sidang?: array<string, mixed>|null,
+     *     aset_lelang?: array<int, array<string, mixed>>|null,
      *     pengumuman_resmi?: string|null
      * } $data
      */
@@ -54,10 +55,11 @@ class PerkaraService
                 'debitur_pailit_id' => $debitur->id,
                 'pengadilan_niaga' => $data['pengadilan_niaga'],
                 'tanggal_putusan_pailit' => $data['tanggal_putusan_pailit'],
-                'status' => PerkaraStatus::Pendaftaran,
+                'status' => PerkaraStatus::Pengurusan,
                 'kurator_id' => $data['kurator_id'] ?? null,
                 'deskripsi' => $data['deskripsi'] ?? null,
                 'agenda_sidang' => $data['agenda_sidang'] ?? null,
+                'aset_lelang' => $data['aset_lelang'] ?? null,
                 'pengumuman_resmi' => $data['pengumuman_resmi'] ?? null,
             ]);
 
@@ -97,7 +99,8 @@ class PerkaraService
      *     nominal_diakui?: float,
      *     nominal_dibantah?: float,
      *     status?: TagihanStatus,
-     *     catatan_kurator?: string|null
+     *     catatan_kurator?: string|null,
+     *     repo_dokumen?: string|null
      * } $data
      */
     public function daftarkanTagihanKreditur(Perkara $perkara, array $data): DaftarTagihan
@@ -125,6 +128,7 @@ class PerkaraService
                 'nominal_dibantah' => $nominalDibantah,
                 'status' => $status,
                 'catatan_kurator' => $data['catatan_kurator'] ?? null,
+                'repo_dokumen' => $data['repo_dokumen'] ?? null,
             ]);
 
             $this->auditLogService->log(

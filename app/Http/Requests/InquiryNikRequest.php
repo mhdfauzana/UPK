@@ -19,7 +19,8 @@ class InquiryNikRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nik_npwp' => ['required', 'string', 'min:10', 'max:25'],
+            'nama' => ['required_without:nik_npwp', 'nullable', 'string', 'min:2', 'max:150'],
+            'nik_npwp' => ['required_without:nama', 'nullable', 'string', 'min:10', 'max:25'],
         ];
     }
 }

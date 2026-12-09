@@ -27,8 +27,10 @@ class PublicPerkaraResource extends JsonResource
             'pengadilan_niaga' => $this->pengadilan_niaga,
             'tanggal_putusan_pailit' => $this->tanggal_putusan_pailit?->toDateString(),
             'status' => [
-                'code' => $this->status->value,
-                'label' => $this->status->label(),
+                'code' => $this->status->stage()?->value,
+                'label' => $this->status->stage()?->label() ?? 'Tahap belum dikonfirmasi',
+                'catatan' => $this->catatan_status,
+                'diperbarui_pada' => $this->status_diperbarui_pada?->toISOString(),
             ],
             'kurator' => $this->kurator?->name,
             'deskripsi' => $this->deskripsi,

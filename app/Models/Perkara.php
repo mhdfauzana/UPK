@@ -24,9 +24,12 @@ class Perkara extends Model
         'pengadilan_niaga',
         'tanggal_putusan_pailit',
         'status',
+        'catatan_status',
+        'status_diperbarui_pada',
         'kurator_id',
         'deskripsi',
         'agenda_sidang',
+        'aset_lelang',
         'pengumuman_resmi',
     ];
 
@@ -38,7 +41,9 @@ class Perkara extends Model
         return [
             'tanggal_putusan_pailit' => 'date',
             'status' => PerkaraStatus::class,
+            'status_diperbarui_pada' => 'datetime',
             'agenda_sidang' => 'array',
+            'aset_lelang' => 'array',
         ];
     }
 

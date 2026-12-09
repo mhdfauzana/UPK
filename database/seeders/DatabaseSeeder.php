@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\DTOs\ApprovalDecisionData;
-use App\DTOs\PengajuanKlaimData;
-use App\Enums\HubunganPemohon;
 use App\Enums\JenisKreditur;
+use App\Enums\JenisUpk;
 use App\Enums\UserRole;
 use App\Models\DanaTitipanUpk;
 use App\Models\User;
 use App\Services\AuditLogService;
 use App\Services\BukuKasService;
-use App\Services\KlaimApprovalService;
 use App\Services\PerkaraService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -28,11 +25,10 @@ class DatabaseSeeder extends Seeder
     {
         $auditService = new AuditLogService;
         $bukuKasService = new BukuKasService($auditService);
-        $klaimService = new KlaimApprovalService($bukuKasService, $auditService);
         $perkaraService = new PerkaraService($bukuKasService, $auditService);
 
         // 1. Seed System Users for all roles
-        $admin = User::firstOrCreate(
+        User::firstOrCreate(
             ['email' => 'admin@upk-kepailitan.go.id'],
             [
                 'name' => 'Administrator Sistem',
@@ -41,7 +37,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $verifikator = User::firstOrCreate(
+        User::firstOrCreate(
             ['email' => 'verifikator@upk-kepailitan.go.id'],
             [
                 'name' => 'Ahmad Fathoni, S.H. (Staf Verifikator)',
@@ -59,7 +55,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $pimpinan = User::firstOrCreate(
+        User::firstOrCreate(
             ['email' => 'pimpinan@upk-kepailitan.go.id'],
             [
                 'name' => 'Dr. H. Hendra Wijaya, S.H., M.H. (Pimpinan Pengawas)',
@@ -92,6 +88,24 @@ class DatabaseSeeder extends Seeder
                 ['tanggal' => '2025-09-12', 'agenda' => 'Lelang Eksekusi Boedel Tahap I (Tanah & Bangunan)', 'lokasi' => 'KPKNL Jakarta I'],
                 ['tanggal' => '2026-04-10', 'agenda' => 'Sidang Pembagian Dividen Tahap Akhir', 'lokasi' => 'Ruang Tirta PN Niaga'],
             ],
+            'aset_lelang' => [
+                [
+                    'nama' => 'Tanah & Bangunan Pabrik Baja (SHGB No. 112)',
+                    'kategori' => 'Tanah & Bangunan',
+                    'nilai_limit' => 2800000000.00,
+                    'lokasi' => 'Kawasan Industri Pulogadung Kav. 12, Jakarta Timur',
+                    'status' => 'Terjual Lelang KPKNL',
+                    'gambar' => '/images/aset-lelang/pabrik-baja.svg',
+                ],
+                [
+                    'nama' => '2 Unit Mesin Pemotong Baja CNC & Crane Pabrik',
+                    'kategori' => 'Mesin & Inventaris',
+                    'nilai_limit' => 700000000.00,
+                    'lokasi' => 'Gudang II Pulogadung, Jakarta Timur',
+                    'status' => 'Dalam Proses Lelang',
+                    'gambar' => '/images/aset-lelang/mesin-cnc.svg',
+                ],
+            ],
             'pengumuman_resmi' => 'Diumumkan dalam Berita Negara RI No. 45/2025. Batas akhir pendaftaran tagihan telah lewat. Pembagian dividen tahap I & II sedang berlangsung.',
         ]);
 
@@ -114,8 +128,9 @@ class DatabaseSeeder extends Seeder
             'jenis_kreditur' => JenisKreditur::Separatis,
             'nominal_tagihan' => 1500000000.00,
             'nominal_diakui' => 1500000000.00,
+            'repo_dokumen' => 'Akta Hak Tanggungan & BA Pencocokan #01',
         ]);
-        $div1 = $perkaraService->tetapkanDividen($t1, 1500000000.00, 1, '2025-10-01', 'Dividen Eksekusi Hak Tanggungan Separatis');
+        $perkaraService->tetapkanDividen($t1, 1500000000.00, 1, '2025-10-01', 'Dividen Eksekusi Hak Tanggungan Separatis');
 
         // Kreditur 2: KPP Pratama Jakarta (Preferen Pajak)
         $t2 = $perkaraService->daftarkanTagihanKreditur($perkara1, [
@@ -126,7 +141,7 @@ class DatabaseSeeder extends Seeder
             'nominal_tagihan' => 350000000.00,
             'nominal_diakui' => 350000000.00,
         ]);
-        $div2 = $perkaraService->tetapkanDividen($t2, 350000000.00, 1, '2025-10-01', 'Dividen Hak Istimewa Piutang Pajak Negara');
+        $perkaraService->tetapkanDividen($t2, 350000000.00, 1, '2025-10-01', 'Dividen Hak Istimewa Piutang Pajak Negara');
 
         // Kreditur 3: Budi Hartanto (Konkuren Supplier Logam)
         $t3 = $perkaraService->daftarkanTagihanKreditur($perkara1, [
@@ -139,7 +154,7 @@ class DatabaseSeeder extends Seeder
             'nominal_tagihan' => 120000000.00,
             'nominal_diakui' => 120000000.00,
         ]);
-        $div3 = $perkaraService->tetapkanDividen($t3, 60000000.00, 1, '2025-10-01', 'Dividen Konkuren Prorata Tahap I (50%)');
+        $perkaraService->tetapkanDividen($t3, 60000000.00, 1, '2025-10-01', 'Dividen Konkuren Prorata Tahap I (50%)');
 
         // Kreditur 4: CV Mitra Baja Perkasa (Konkuren)
         $t4 = $perkaraService->daftarkanTagihanKreditur($perkara1, [
@@ -150,58 +165,9 @@ class DatabaseSeeder extends Seeder
             'nominal_tagihan' => 80000000.00,
             'nominal_diakui' => 80000000.00,
         ]);
-        $div4 = $perkaraService->tetapkanDividen($t4, 40000000.00, 1, '2025-10-01', 'Dividen Konkuren Prorata Tahap I (50%)');
+        $perkaraService->tetapkanDividen($t4, 40000000.00, 1, '2025-10-01', 'Dividen Konkuren Prorata Tahap I (50%)');
 
-        // 3. Buat contoh alur klaim aktif pada Perkara 1:
-        // Klaim 1: Budi Hartanto mengajukan klaim -> sudah sampai pencairan (Dicairkan / SP2D terbit)
-        $klaim1 = $klaimService->ajukanKlaim(new PengajuanKlaimData(
-            dividenHakId: $div3->id,
-            namaPemohon: 'Budi Hartanto',
-            nikPemohon: '3175041208850003',
-            hubunganPemohon: HubunganPemohon::DiriSendiri,
-            namaBank: 'Bank Central Asia (BCA)',
-            nomorRekening: '5420198888',
-            atasNamaRekening: 'Budi Hartanto'
-        ));
-        $klaimService->verifikasiBerkas($klaim1, new ApprovalDecisionData(
-            approved: true,
-            userId: $verifikator->id,
-            catatan: 'KTP, rekening, dan tanda terima tagihan asli telah dicocokkan.'
-        ));
-        $klaimService->validasiKurator($klaim1, new ApprovalDecisionData(
-            approved: true,
-            userId: $kurator->id,
-            catatan: 'Sah terdaftar dalam daftar pembagian piutang berkekuatan hukum.'
-        ));
-        $klaimService->setujuiPimpinan($klaim1, new ApprovalDecisionData(
-            approved: true,
-            userId: $pimpinan->id,
-            catatan: 'Disetujui pencairan Rp 60.000.000.'
-        ));
-        $klaimService->cairkanDana($klaim1, new ApprovalDecisionData(
-            approved: true,
-            userId: $bendahara->id,
-            sp2dNomor: 'SP2D/UPK-JKT/2025/10/001',
-            sp2dTanggal: '2025-10-15'
-        ));
-
-        // Klaim 2: CV Mitra Baja Perkasa -> sedang di tahap 2 (Menunggu Validasi Kurator)
-        $klaim2 = $klaimService->ajukanKlaim(new PengajuanKlaimData(
-            dividenHakId: $div4->id,
-            namaPemohon: 'Irwan Setiawan, S.H.',
-            nikPemohon: '3172081504820005',
-            hubunganPemohon: HubunganPemohon::KuasaHukum,
-            namaBank: 'Bank Mandiri',
-            nomorRekening: '1230008765432',
-            atasNamaRekening: 'CV Mitra Baja Perkasa'
-        ));
-        $klaimService->verifikasiBerkas($klaim2, new ApprovalDecisionData(
-            approved: true,
-            userId: $verifikator->id,
-            catatan: 'Surat Kuasa bermeterai Rp 10.000 dan kartu advokat terverifikasi valid.'
-        ));
-
-        // 4. Perkara 2: PT Cipta Sentosa Logistik (PN Niaga Surabaya)
+        // 3. Perkara 2: PT Cipta Sentosa Logistik (PN Niaga Surabaya)
         $perkara2 = $perkaraService->daftarkanPerkara([
             'nama_debitur' => 'PT Cipta Sentosa Logistik (Pailit)',
             'identitas_debitur' => '02.456.789.0-604.000',
@@ -214,6 +180,24 @@ class DatabaseSeeder extends Seeder
             'agenda_sidang' => [
                 ['tanggal' => '2026-02-28', 'agenda' => 'Rapat Kreditur Pertama', 'lokasi' => 'PN Niaga Surabaya'],
                 ['tanggal' => '2026-04-15', 'agenda' => 'Pencocokan Piutang', 'lokasi' => 'PN Niaga Surabaya'],
+            ],
+            'aset_lelang' => [
+                [
+                    'nama' => 'Gudang Logistik & Kontainer Pelabuhan (SHGB No. 88)',
+                    'kategori' => 'Tanah & Bangunan',
+                    'nilai_limit' => 1250000000.00,
+                    'lokasi' => 'Jl. Tanjung Perak Barat No. 200, Surabaya',
+                    'status' => 'Siap Lelang KPKNL',
+                    'gambar' => '/images/aset-lelang/gudang-logistik.svg',
+                ],
+                [
+                    'nama' => '4 Unit Truk Kontainer Trailer Hino',
+                    'kategori' => 'Kendaraan Operasional',
+                    'nilai_limit' => 640000000.00,
+                    'lokasi' => 'Pool Tanjung Perak, Surabaya',
+                    'status' => 'Terdaftar Boedel',
+                    'gambar' => '/images/aset-lelang/truk-kontainer.svg',
+                ],
             ],
             'pengumuman_resmi' => 'Panggilan rapat pencocokan piutang bagi kreditur preferen & konkuren.',
         ]);
@@ -238,7 +222,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $perkaraService->tetapkanDividen($t5, 50000000.00, 1, '2026-02-01', 'Dividen Tahap I');
 
-        // 5. Perkara 3: Kas Tua untuk Uji Aging Analysis (Penetapan 2 tahun lalu belum diklaim)
+        // 4. Perkara 3: Kas Tua untuk Uji Aging Analysis (Penetapan 2 tahun lalu belum diklaim)
         $perkara3 = $perkaraService->daftarkanPerkara([
             'nama_debitur' => 'PT Tekstil Sentosa Raya (Pailit)',
             'nomor_register_niaga' => '02/Pdt.Sus-Pailit/2023/PN.Niaga.Smg',
@@ -263,10 +247,11 @@ class DatabaseSeeder extends Seeder
             keterangan: 'Dana UPK titipan sisa upah buruh belum diambil'
         );
 
-        // 6. Seed Data Terbuka Dana Titipan UPK untuk Transparansi Publik & Landing Page
+        // 5. Seed Data Terbuka Dana Titipan UPK untuk Transparansi Publik & Landing Page
         $danaRecords = [
             [
                 'nomor_register' => 'REG-UPK/2026/0001',
+                'jenis_upk' => JenisUpk::SisaKepailitan,
                 'nama_subjek_hukum' => 'PT Nusantara Steel Industri (Dalam Pailit)',
                 'asal_perolehan' => 'Hasil Penjualan Lelang Eksekusi Boedel Pabrik via KPKNL',
                 'nominal' => 3500000000.00,
@@ -279,6 +264,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nomor_register' => 'REG-UPK/2025/0014',
+                'jenis_upk' => JenisUpk::TransferDana,
                 'nama_subjek_hukum' => 'PT Bahtera Logistik Gemilang',
                 'asal_perolehan' => 'Penutupan Rekening Giro Operasional Debitur Pailit Bank BNI',
                 'nominal' => 750000000.00,
@@ -291,6 +277,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nomor_register' => 'REG-UPK/2024/0029',
+                'jenis_upk' => JenisUpk::Jht,
                 'nama_subjek_hukum' => 'Suwandi (Kreditur Preferen Tenaga Kerja)',
                 'asal_perolehan' => 'Sisa Pembagian Dividen Hak Upah Buruh Tidak Diambil',
                 'nominal' => 35000000.00,
@@ -303,6 +290,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nomor_register' => 'REG-UPK/2022/0005',
+                'jenis_upk' => JenisUpk::HartaLainnya,
                 'nama_subjek_hukum' => 'H. Rahmat Effendi (Pihak Ketiga Konsinyasi)',
                 'asal_perolehan' => 'Uang Titipan Konsinyasi Sengketa Kepemilikan Lahan Boedel',
                 'nominal' => 180000000.00,
@@ -315,6 +303,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'nomor_register' => 'REG-UPK/2026/0002',
+                'jenis_upk' => JenisUpk::SisaKepailitan,
                 'nama_subjek_hukum' => 'CV Multi Sarana Tehnik',
                 'asal_perolehan' => 'Uang Jaminan Penawaran Lelang Boedel Pailit (Wanprestasi)',
                 'nominal' => 95000000.00,
@@ -324,6 +313,71 @@ class DatabaseSeeder extends Seeder
                 'status' => 'tersimpan',
                 'perkara_id' => $perkara1->id,
                 'keterangan' => 'Jaminan lelang hangus yang disetorkan ke rekening kas penampungan UPK.',
+            ],
+            [
+                'nomor_register' => 'REG-UPK/2023/0011',
+                'jenis_upk' => JenisUpk::Afwezigheid,
+                'nama_subjek_hukum' => 'Darmawan Siregar (Afwezig)',
+                'asal_perolehan' => 'Pengamanan Tabungan Pemilik Tidak Diketahui Keberadaannya',
+                'nominal' => 210000000.00,
+                'tanggal_perolehan' => Carbon::now()->subMonths(30)->toDateString(),
+                'dasar_hukum' => 'Penetapan PN Medan No. 77/Pdt.P/2023/PN.Mdn',
+                'batas_daluwarsa' => Carbon::now()->subMonths(30)->addYears(30)->toDateString(),
+                'status' => 'tersimpan',
+                'perkara_id' => null,
+                'keterangan' => 'Harta afwezigheid yang pengurusannya diserahkan kepada BHP.',
+            ],
+            [
+                'nomor_register' => 'REG-UPK/2025/0021',
+                'jenis_upk' => JenisUpk::HartaTakTerurus,
+                'nama_subjek_hukum' => 'Alm. Sutrisno Hadi',
+                'asal_perolehan' => 'Hasil Penjualan Harta Peninggalan Tidak Terurus',
+                'nominal' => 125000000.00,
+                'tanggal_perolehan' => Carbon::now()->subMonths(5)->toDateString(),
+                'dasar_hukum' => 'Penetapan PN Medan No. 152/Pdt.P/2025/PN.Mdn',
+                'batas_daluwarsa' => Carbon::now()->subMonths(5)->addYears(30)->toDateString(),
+                'status' => 'tersimpan',
+                'perkara_id' => null,
+                'keterangan' => 'Harta peninggalan yang tidak diurus ahli waris (Pasal 1126 KUHPerdata).',
+            ],
+            [
+                'nomor_register' => 'REG-UPK/2026/0008',
+                'jenis_upk' => JenisUpk::Pailit,
+                'nama_subjek_hukum' => 'PT Andalas Karya Mandiri (Dalam Pailit)',
+                'asal_perolehan' => 'Penyetoran Boedel Pailit Hasil Pencairan Deposito Perusahaan',
+                'nominal' => 485000000.00,
+                'tanggal_perolehan' => Carbon::now()->subMonths(3)->toDateString(), // < 6 Bulan
+                'dasar_hukum' => 'Putusan PN Niaga Medan No. 04/Pdt.Sus-Pailit/2026/PN.Niaga.Mdn',
+                'batas_daluwarsa' => Carbon::now()->subMonths(3)->addYears(30)->toDateString(),
+                'status' => 'tersimpan',
+                'perkara_id' => $perkara1->id,
+                'keterangan' => 'Dana boedel pailit yang diamankan pada rekening penampungan UPK BHP Medan.',
+            ],
+            [
+                'nomor_register' => 'REG-UPK/2025/0033',
+                'jenis_upk' => JenisUpk::Pailit,
+                'nama_subjek_hukum' => 'CV Sumatra Jaya Konstruksi (Dalam Pailit)',
+                'asal_perolehan' => 'Hasil Eksekusi Aset Kendaraan Operasional Debitur Pailit',
+                'nominal' => 315000000.00,
+                'tanggal_perolehan' => Carbon::now()->subMonths(10)->toDateString(), // 6 - 12 Bulan
+                'dasar_hukum' => 'Putusan PN Niaga Medan No. 19/Pdt.Sus-Pailit/2025/PN.Niaga.Mdn jo. Risalah Lelang No. 88/2025',
+                'batas_daluwarsa' => Carbon::now()->subMonths(10)->addYears(30)->toDateString(),
+                'status' => 'tersimpan',
+                'perkara_id' => $perkara2->id,
+                'keterangan' => 'Hasil lelang aset bergerak milik debitur pailit menunggu daftar pembagian.',
+            ],
+            [
+                'nomor_register' => 'REG-UPK/2024/0041',
+                'jenis_upk' => JenisUpk::Pailit,
+                'nama_subjek_hukum' => 'PT Medan Agro Sejahtera (Dalam Pailit)',
+                'asal_perolehan' => 'Pelunasan Piutang Debitur Pailit dari Pihak Ketiga',
+                'nominal' => 620000000.00,
+                'tanggal_perolehan' => Carbon::now()->subMonths(18)->toDateString(), // 1 - 3 Tahun
+                'dasar_hukum' => 'Penetapan Hakim Pengawas No. 12/PHP/2024/PN.Niaga.Mdn',
+                'batas_daluwarsa' => Carbon::now()->subMonths(18)->addYears(30)->toDateString(),
+                'status' => 'tersimpan',
+                'perkara_id' => $perkara3->id,
+                'keterangan' => 'Tagihan piutang usaha debitur pailit yang berhasil ditagih oleh kurator BHP.',
             ],
         ];
 

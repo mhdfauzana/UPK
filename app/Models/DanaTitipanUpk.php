@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\JenisUpk;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class DanaTitipanUpk extends Model
@@ -21,6 +23,7 @@ class DanaTitipanUpk extends Model
      */
     protected $fillable = [
         'nomor_register',
+        'jenis_upk',
         'nama_subjek_hukum',
         'asal_perolehan',
         'nominal',
@@ -40,10 +43,28 @@ class DanaTitipanUpk extends Model
     protected function casts(): array
     {
         return [
+            'jenis_upk' => JenisUpk::class,
             'nominal' => 'decimal:2',
             'tanggal_perolehan' => 'date:Y-m-d',
             'batas_daluwarsa' => 'date:Y-m-d',
         ];
+    }
+
+    /** @return Collection<int, array{jenis: JenisUpk, saldo: float, jumlah: int}> */
+    public static function saldoPerJenis(): Collection
+    {
+        $saldoPerJenis = self::query()
+            ->where('status', '!=', 'dicairkan')
+            ->selectRaw('jenis_upk, SUM(nominal) as total_saldo, COUNT(*) as jumlah')
+            ->groupBy('jenis_upk')
+            ->get()
+            ->keyBy(fn (DanaTitipanUpk $row): string => $row->jenis_upk->value);
+
+        return collect(JenisUpk::cases())->map(fn (JenisUpk $jenis): array => [
+            'jenis' => $jenis,
+            'saldo' => (float) ($saldoPerJenis->get($jenis->value)?->total_saldo ?? 0),
+            'jumlah' => (int) ($saldoPerJenis->get($jenis->value)?->jumlah ?? 0),
+        ]);
     }
 
     /**

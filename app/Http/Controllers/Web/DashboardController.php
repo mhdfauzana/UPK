@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Enums\KlaimStatus;
 use App\Enums\PerkaraStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\DanaTitipanUpk;
 use App\Models\MutasiKas;
 use App\Models\Perkara;
-use App\Models\PermohonanKlaim;
 use App\Models\SubBukuKasUpk;
 use App\Services\AgingAnalysisService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -29,15 +31,11 @@ class DashboardController extends Controller
         $kpi = [
             'total_saldo_upk' => (float) SubBukuKasUpk::sum('saldo_tersimpan'),
             'total_perkara_aktif' => Perkara::whereIn('status', [
+                PerkaraStatus::Pengurusan,
                 PerkaraStatus::Pendaftaran,
                 PerkaraStatus::VerifikasiPiutang,
                 PerkaraStatus::Pemberesan,
             ])->count(),
-            'klaim_perlu_tindakan' => PermohonanKlaim::whereNotIn('status', [
-                KlaimStatus::Dicairkan,
-                KlaimStatus::Ditolak,
-            ])->count(),
-            'total_klaim_dicairkan' => PermohonanKlaim::where('status', KlaimStatus::Dicairkan)->count(),
         ];
 
         $agingData = $this->agingAnalysisService->analyzeUnclaimedFunds();
@@ -51,12 +49,8 @@ class DashboardController extends Controller
             ->take(10)
             ->get();
 
-        $klaimList = PermohonanKlaim::with(['kreditur', 'perkara', 'dividenHak'])
-            ->latest('id')
-            ->get();
-
         $perkaras = Perkara::with(['debiturPailit', 'kurator', 'subBukuKasUpk'])
-            ->withCount(['krediturs', 'daftarTagihans', 'dividenHaks', 'permohonanKlaims'])
+            ->withCount(['krediturs', 'daftarTagihans', 'dividenHaks'])
             ->latest('id')
             ->get();
 
@@ -69,25 +63,67 @@ class DashboardController extends Controller
             ->latest('tanggal_perolehan')
             ->get();
 
+        $layananUpk = DanaTitipanUpk::saldoPerJenis();
+
         return view('dashboard.index', compact(
             'kpi',
             'agingData',
             'subKasList',
             'mutasiTerbaru',
-            'klaimList',
             'perkaras',
             'auditLogs',
-            'danaTitipanList'
+            'danaTitipanList',
+            'layananUpk',
         ));
     }
 
-    /**
-     * Cetak Surat Perintah Pencairan Dana (SP2D).
-     */
-    public function cetakSp2d(PermohonanKlaim $klaim): View
+    public function showAdminLogin(): View
     {
-        $klaim->load(['perkara.debiturPailit', 'kreditur', 'dividenHak']);
-
-        return view('documents.sp2d', compact('klaim'));
+        return view('dashboard.login');
     }
+
+    public function loginAdmin(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if ((! app()->environment(['local', 'testing']) && $credentials['password'] === 'password123')
+            || ! Auth::attempt($credentials + ['role' => UserRole::Admin->value])) {
+            return back()->withErrors(['email' => 'Email atau kata sandi admin tidak sesuai.'])->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        return to_route('admin.index', ['tab' => 'perkara']);
+    }
+
+    public function logoutAdmin(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return to_route('admin.login');
+    }
+
+    public function updatePerkaraStatus(Request $request, Perkara $perkara): RedirectResponse
+    {
+        abort_unless($request->user()?->hasRole(UserRole::Admin), 403);
+
+        $validated = $request->validate([
+            'status' => ['required', Rule::enum(PerkaraStatus::class)->only(PerkaraStatus::stages())],
+            'catatan_status' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $perkara->update([
+            'status' => $validated['status'],
+            'catatan_status' => $validated['catatan_status'] ?? null,
+            'status_diperbarui_pada' => now(),
+        ]);
+
+        return to_route('admin.index', ['tab' => 'perkara'])->with('status', 'Status perkara berhasil diperbarui.');
+    }
+
 }
